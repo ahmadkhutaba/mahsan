@@ -89,8 +89,9 @@ select[data-cat]{display:none}
 </section>
 
 <section class="card"><h2>7. מחיר ואורך מוט</h2>
- <div class="g3"><div><label>מחיר מכירה למ"ר</label><input id="cSale" type="number" value="850"></div><div><label>התקנה למ"ר</label><input id="cIns" type="number" value="150"></div><div><label>אלומיניום ₪/ק"ג</label><input id="cKg" type="number" value="25"></div></div>
- <div class="g3"><div><label>סנטף ₪/מ"ר</label><input id="cSan" type="number" value="85"></div><div><label>מוט רגיל (ס"מ)</label><select id="bar"><option>600</option><option>650</option><option>700</option></select></div><div><label>מוט קורות/מסגרת (ס"מ)</label><select id="barB"><option>600</option><option>650</option><option>700</option></select></div></div>
+ <div class="seg" id="cMode"><button data-v="w" class="on">משקל בלבד</button><button data-v="j">עבודה ללקוח (מחיר ורווח)</button></div>
+ <div class="g3" id="priceA"><div><label>מחיר מכירה למ"ר</label><input id="cSale" type="number" value="850"></div><div><label>התקנה למ"ר</label><input id="cIns" type="number" value="150"></div><div><label>אלומיניום ₪/ק"ג</label><input id="cKg" type="number" value="25"></div></div>
+ <div class="g3"><div id="priceB"><label>סנטף ₪/מ"ר</label><input id="cSan" type="number" value="85"></div><div><label>מוט רגיל (ס"מ)</label><select id="bar"><option>600</option><option>650</option><option>700</option></select></div><div><label>מוט קורות/מסגרת (ס"מ)</label><select id="barB"><option>600</option><option>650</option><option>700</option></select></div></div>
 </section>
 
 <div id="sheet"></div>
@@ -189,17 +190,17 @@ function render(){const k=seg('kind');R=k==='p'?calcP():calcF();
  <tr><td colspan="5" class="r"><b>סה"כ</b> (משקל כולל צבע +0.05 ק"ג/מ')</td><td><b>${bars}</b></td><td><b>${r1(kg)}</b></td></tr></table></div>
  ${R.san?`<h3>סנטף</h3><div>${R.san.n} לוחות × ${r1(R.san.len/100)} מ' = <b>${r1(R.san.m2)} מ"ר</b></div>`:''}
  ${R.kind==='f'&&R.dir==='h'?`<div class="hint">ספייסרים: ${(R.rows-1)*R.bays} יח'</div>`:''}
- <h3>מחיר ורווח</h3><div class="tw"><table><tr><th>מכירה</th><th>אלומיניום</th>${R.san?'<th>סנטף</th>':''}<th>רווח גולמי</th><th>התקנה</th><th>רווח תפעולי</th></tr>
+${seg('cMode')==='j'?`<h3>מחיר ורווח</h3><div class="tw"><table><tr><th>מכירה</th><th>אלומיניום</th>${R.san?'<th>סנטף</th>':''}<th>רווח גולמי</th><th>התקנה</th><th>רווח תפעולי</th></tr>
  <tr><td>${fm(sale)}</td><td>${fm(alu)}</td>${R.san?`<td>${fm(san)}</td>`:''}<td><b>${fm(gross)}</b></td><td>${fm(ins)}</td><td><b>${fm(op)}</b></td></tr></table></div>
- <div class="hint">המחירים לפני מע"מ. משקל עמוד מחורץ / פרופיל ללא משקל בקטלוג לא נכלל.</div>`;
+ <div class="hint">המחירים לפני מע"מ.</div>`:''}<div class="hint">משקל עמוד מחורץ / פרופיל ללא משקל בקטלוג לא נכלל.</div>`;
  save()}
 const fm=x=>Math.round(x).toLocaleString('he-IL')+' ₪';
 function esc(x){return String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function syncW(){[['pF','pFw'],['pB','pBw'],['fP','fPw']].forEach(([s,w])=>{const d=DIM[$('#'+s).value];const el=$('#'+w);if(d&&!el.dataset.man)el.value=d[1]})}
 function defPosts(){const m=seg('mount'),L=num('pL');const n=Math.ceil(L/400)+1;const el=$('#pPn');if(!el.dataset.man)el.value=m==='posts'?2*n:m==='wall'?n:0;$('#pPostsC').classList.toggle('hide',m==='hang');$('#pPnHint').textContent=m==='wall'?'עמודים בצד החיצוני בלבד':'עמודים בשני הצדדים'}
 function vis(){const k=seg('kind');document.querySelectorAll('.P').forEach(e=>e.classList.toggle('hide',k!=='p'));document.querySelectorAll('.F').forEach(e=>e.classList.toggle('hide',k!=='f'));
- $('#roofX').classList.toggle('hide',seg('pRoof')!=='1');$('#fRailsC').classList.toggle('hide',seg('fDir')!=='v');if(k==='p')defPosts()}
-const IDS=['cust','color','pL','pD','pF','pFw','pS','pB','pB2','pBw','pSl','pGap','pP','pPh','pPn','pOv','fL','fH','fP','fS','fPx','fPw','fSl','fGap','fM','fR','fRn','fRbar','cSale','cIns','cKg','cSan','bar','barB'],SEGS=['kind','mount','pOr','pMode','pRoof','fDir','fOr'];
+ $('#roofX').classList.toggle('hide',seg('pRoof')!=='1');const j=seg('cMode')==='j';$('#priceA').classList.toggle('hide',!j);$('#priceB').classList.toggle('hide',!j);$('#fRailsC').classList.toggle('hide',seg('fDir')!=='v');if(k==='p')defPosts()}
+const IDS=['cust','color','pL','pD','pF','pFw','pS','pB','pB2','pBw','pSl','pGap','pP','pPh','pPn','pOv','fL','fH','fP','fS','fPx','fPw','fSl','fGap','fM','fR','fRn','fRbar','cSale','cIns','cKg','cSan','bar','barB'],SEGS=['cMode','kind','mount','pOr','pMode','pRoof','fDir','fOr'];
 function save(){try{const o={v:{},s:{},m:{}};IDS.forEach(i=>{o.v[i]=$('#'+i).value;if($('#'+i).dataset.man)o.m[i]=1});SEGS.forEach(i=>o.s[i]=seg(i));localStorage.setItem('perg2',JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('perg2'));if(!o)return false;IDS.forEach(i=>{if(o.v[i]!==undefined)$('#'+i).value=o.v[i];if(o.m&&o.m[i])$('#'+i).dataset.man=1});SEGS.forEach(i=>{const b=$(`#${i} [data-v="${o.s[i]}"]`);if(b){$('#'+i+' .on').classList.remove('on');b.classList.add('on')}});return true}catch(e){return false}}
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){b.parentNode.querySelector('.on').classList.remove('on');b.classList.add('on');vis();render()}});
