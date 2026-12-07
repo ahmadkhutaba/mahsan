@@ -54,7 +54,7 @@ select[data-cat]{display:none}
  <div class="g2"><div><label>רוחב המסגרת בתכנית (ס"מ)</label><input id="pFw" type="number" step="0.1"></div><div><label>מרחק בין קורות (ס"מ)</label><input id="pS" type="number" value="200"></div></div>
  <div class="g2"><div><label>קורה פנימית</label><select id="pB" data-cat="beam"></select></div>
  <div><label>קורה לסירוגין (תאורה)</label><select id="pB2" data-cat="beam" data-none="1"></select></div></div>
- <label>רוחב קורה פנימית בתכנית (ס"מ)</label><input id="pBw" type="number" step="0.1">
+ <label>רוחב קורה פנימית בתכנית (ס"מ)</label><input id="pBw" type="number" step="0.1"><div class="hint" id="pSHint"></div>
 </section>
 <section class="card P"><h2>4. שלבים</h2>
  <label>פרופיל שלב</label><select id="pSl" data-cat="slat"></select>
@@ -119,14 +119,20 @@ const r1=x=>Math.round(x*10)/10;
 function line(code,role,pieces,bar){if(!code||!pieces.length)return null;const p=P[code]||{c:code,d:'',kgm:0};const bars=ffd(pieces,bar);const m=pieces.reduce((a,b)=>a+b,0)/100;
  return {code,role,d:p.d,pieces,bar,bars,m,kg:p.kgm?bars*bar/100*(p.kgm+PAINT):0}}
 function calcP(){const L=num('pL'),D=num('pD'),mount=seg('mount'),bar=+$('#bar').value,barB=+$('#barB').value;
- const F=$('#pF').value,B=$('#pB').value,B2=$('#pB2').value,fw=num('pFw'),bw=num('pBw'),sp0=num('pS'),SL=$('#pSl').value,gap=num('pGap'),mode=seg('pMode');
- const dd=DIM[SL]||[4,2],t=seg('pOr')==='s'?dd[1]:dd[0];const W=[];
+ const W0=[];let fw=num('pFw'),bw=num('pBw'),sp0=num('pS');const F=$('#pF').value,B=$('#pB').value,B2=$('#pB2').value;
+ const dF=DIM[F],dB=DIM[B];
+ if(fw>30){W0.push(`רוחב מסגרת ${fw} ס"מ לא הגיוני – חישבתי עם ${dF?dF[1]:10} ס"מ. תקן את השדה.`);fw=dF?dF[1]:10}
+ if(bw>30){W0.push(`רוחב קורה ${bw} ס"מ לא הגיוני – חישבתי עם ${dB?dB[1]:10} ס"מ. תקן את השדה.`);bw=dB?dB[1]:10}
+ if(sp0>=L){const g=sp0/10;W0.push(`מרחק בין קורות ${sp0} ס"מ גדול מהאורך (${L}) – אין קורות פנימיות` + (g<L?`. אולי התכוונת ל-${g}?`:'.'));}
+ if(sp0<=0)sp0=L;const SL=$('#pSl').value,gap=num('pGap'),mode=seg('pMode');
+ const dd=DIM[SL]||[4,2],t=seg('pOr')==='s'?dd[1]:dd[0];const W=W0;
  const bays=Math.max(1,Math.round(L/sp0)),sp=L/bays,inner=bays-1,Din=D-2*fw;
  const frame=[];[0,1].forEach(()=>frame.push(...split(L,barB,sp)));frame.push(Din,Din);
  const bA=[],bB=[];for(let i=1;i<=inner;i++){(B2&&i%2===1?bB:bA).push(Din)}
  const rows=Math.floor((Din+gap)/(t+gap)),slats=[];
  if(mode==='b'){const pc=sp-bw;for(let i=0;i<rows*bays;i++)slats.push(pc)}
  else{for(let r=0;r<rows;r++)slats.push(...split(L-2*fw,bar,sp))}
+ $('#pSHint').textContent=`${inner} קורות פנימיות · ${bays} שדות × ${r1(sp)} ס"מ`+(B2&&inner?` (${bA.length} רגילות, ${bB.length} תאורה)`:'');
  const lines=[line(F,'מסגרת',frame,barB),line(B,'קורה'+(B2?' (רגילה)':''),bA,barB),line(B2,'קורה לסירוגין',bB,barB),line(SL,'שלבים',slats,bar)];
  let posts=0;if(mount!=='hang'){posts=num('pPn');lines.push(line($('#pP').value,'עמודים',Array(posts).fill(num('pPh')),bar))}
  if(Din<=0)W.push('המסגרת רחבה מהעומק – בדוק מידות.');
