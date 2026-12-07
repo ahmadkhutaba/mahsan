@@ -52,15 +52,15 @@ select[data-cat]{display:none}
 <section class="card P"><h2>3. מסגרת וקורות</h2>
  <label>פרופיל מסגרת היקפית</label><select id="pF" data-cat="beam"></select>
  <div class="g2"><div><label>רוחב המסגרת בתכנית (ס"מ)</label><input id="pFw" type="number" step="0.1"></div><div><label>מספר חלקים (שדות)</label><input id="pS" type="number" min="1" step="1" value="8" inputmode="numeric"></div></div>
- <div class="g2"><div><label>קורה רגילה (שפרוץ) באמצע</label><select id="pB" data-cat="beam"></select></div>
- <div><label>קורת תאורה – לסירוגין עם הרגילה</label><select id="pB2" data-cat="beam" data-none="1"></select></div></div>
- <label>רוחב קורה באמצע (ס"מ)</label><input id="pBw" type="number" step="0.1"><div class="hint" id="pSHint"></div>
+ <div class="g2"><div><label>שפרוץ רגיל</label><select id="pB" data-cat="beam"></select></div>
+ <div><label>שפרוץ תאורה (לסירוגין עם הרגיל)</label><select id="pB2" data-cat="beam" data-none="1"></select></div></div>
+ <label>רוחב השפרוץ (ס"מ)</label><input id="pBw" type="number" step="0.1"><div class="hint" id="pSHint"></div>
 </section>
 <section class="card P"><h2>4. שלבים</h2>
  <label>פרופיל שלב</label><select id="pSl" data-cat="slat"></select>
- <div class="g2"><div><label>כיוון</label><div class="seg" id="pOr"><button data-v="s" class="on">עומד</button><button data-v="l">שוכב</button></div></div>
+ <div class="g2"><div><label>כיוון השלב (חתך)</label><div class="seg" id="pOr"><button data-v="s" class="on"><svg width="26" height="26" viewBox="0 0 26 26" style="vertical-align:middle;margin-inline-end:6px"><rect x="10" y="2" width="6" height="22" fill="currentColor"/></svg>עומד</button><button data-v="l"><svg width="26" height="26" viewBox="0 0 26 26" style="vertical-align:middle;margin-inline-end:6px"><rect x="2" y="10" width="22" height="6" fill="currentColor"/></svg>שוכב</button></div></div>
  <div><label>רווח בין שלבים (ס"מ)</label><input id="pGap" type="number" step="0.5" value="2"></div></div>
- <label>שלב</label><div class="seg" id="pMode"><button data-v="b" class="on">בין הקורות</button><button data-v="o">רציף מעל הקורות</button></div>
+ <div class="hint" id="pOrHint"></div><label>שלב</label><div class="seg" id="pMode"><button data-v="b" class="on">בין הקורות</button><button data-v="o">רציף מעל הקורות</button></div>
 </section>
 <section class="card P" id="pPostsC"><h2>5. עמודים</h2>
  <label>פרופיל עמוד</label><select id="pP" data-cat="post"></select>
@@ -132,17 +132,18 @@ const SL=$('#pSl').value,gap=num('pGap'),mode=seg('pMode');
  const rows=Math.floor((Din+gap)/(t+gap)),slats=[];
  if(mode==='b'){const pc=sp-bw;for(let i=0;i<rows*bays;i++)slats.push(pc)}
  else{for(let r=0;r<rows;r++)slats.push(...split(L-2*fw,bar,sp))}
- $('#pSHint').textContent=`${bays} חלקים × ${Math.round(sp*100)/100} ס"מ (מרכז קורה למרכז קורה) · ${inner} קורות פנימיות`+(B2&&inner?` (${bA.length} רגילות, ${bB.length} תאורה)`:'');
- const lines=[line(F,'מסגרת',frame,barB),line(B,'קורה רגילה',bA,barB),line(B2,'קורת תאורה',bB,barB),line(SL,'שלבים',slats,bar)];
+ $('#pSHint').textContent=`${bays} חלקים × ${Math.round(sp*100)/100} ס"מ · ${inner} שפרוצים באמצע`+(B2&&inner?` (${bA.length} רגיל, ${bB.length} תאורה)`:'');
+ const lines=[line(F,'מסגרת',frame,barB),line(B,'שפרוץ רגיל',bA,barB),line(B2,'שפרוץ תאורה',bB,barB),line(SL,'שלבים',slats,bar)];
  let posts=0;if(mount!=='hang'){posts=num('pPn');lines.push(line($('#pP').value,'עמודים',Array(posts).fill(num('pPh')),bar))}
  if(Din<=0)W.push('המסגרת רחבה מהעומק – בדוק מידות.');
  if(mode==='b'&&sp-bw>bar)W.push('שלב בין קורות ארוך ממוט – קרב את הקורות.');
  if(sp>200&&t<=2)W.push(`מפתח ${r1(sp)} ס"מ גדול לשלב דק – כדאי קורה כל 2 מ' או פחות.`);
  if(fw<=0)W.push('חסר רוחב מסגרת בתכנית.');
  const used=rows*t+(rows-1)*gap;
+ $('#pOrHint').textContent=seg('pOr')==='s'?`עומד: הצד הגבוה (${dd[0]} ס"מ) לגובה, מלמעלה רואים ${dd[1]} ס"מ – יותר שלבים, יותר צל.`:`שוכב: הצד הרחב (${dd[0]} ס"מ) למעלה, מלמעלה רואים ${dd[0]} ס"מ – פחות שלבים.`;
  let san=null;if(seg('pRoof')==='1'){const ov=num('pOv');const n=Math.ceil((L+2*ov)/104),len=D+2*ov;san={n,len,m2:n*1.04*len/100}}
  return {kind:'p',L,D,mount,bays,sp,inner,rows,t,gap,used,Din,fw,bw,B2,posts,lines:lines.filter(Boolean),W,san,area:L*D/1e4,
-  info:[['חלקים',`${bays} × ${Math.round(sp*100)/100} ס"מ`],['קורות פנימיות',inner],['שורות שלב',`${rows} (${r1(used)} מתוך ${r1(Din)} ס"מ)`],['עמודים',posts||'—']]}}
+  info:[['חלקים',`${bays} × ${Math.round(sp*100)/100} ס"מ`],['שפרוצים באמצע',inner],['שורות שלב',`${rows} (${r1(used)} מתוך ${r1(Din)} ס"מ)`],['עמודים',posts||'—']]}}
 function calcF(){const L=num('fL'),H=num('fH'),bar=+$('#bar').value,PP=$('#fP').value,s0=num('fS'),pw=num('fPw'),px=num('fPx'),SL=$('#fSl').value,gap=num('fGap'),M=num('fM'),dir=seg('fDir');
  const dd=DIM[SL]||[4,2],t=seg('fOr')==='s'?dd[1]:dd[0];const W=[],lines=[];
  const bays=Math.max(1,Math.round(L/s0)),sp=L/bays,posts=bays+1;let rows,pcs=[],info;
