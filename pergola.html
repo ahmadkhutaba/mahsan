@@ -51,7 +51,7 @@ select[data-cat]{display:none}
 </section>
 <section class="card P"><h2>3. מסגרת וקורות</h2>
  <label>פרופיל מסגרת היקפית</label><select id="pF" data-cat="beam"></select>
- <div class="g2"><div><label>רוחב המסגרת בתכנית (ס"מ)</label><input id="pFw" type="number" step="0.1"></div><div><label>מרחק בין קורות (ס"מ)</label><input id="pS" type="number" value="200"></div></div>
+ <div class="g2"><div><label>רוחב המסגרת בתכנית (ס"מ)</label><input id="pFw" type="number" step="0.1"></div><div><label>מספר חלקים (שדות)</label><input id="pS" type="number" min="1" step="1" value="8" inputmode="numeric"></div></div>
  <div class="g2"><div><label>קורה פנימית</label><select id="pB" data-cat="beam"></select></div>
  <div><label>קורה לסירוגין (תאורה)</label><select id="pB2" data-cat="beam" data-none="1"></select></div></div>
  <label>רוחב קורה פנימית בתכנית (ס"מ)</label><input id="pBw" type="number" step="0.1"><div class="hint" id="pSHint"></div>
@@ -123,16 +123,16 @@ function calcP(){const L=num('pL'),D=num('pD'),mount=seg('mount'),bar=+$('#bar')
  const dF=DIM[F],dB=DIM[B];
  if(fw>30){W0.push(`רוחב מסגרת ${fw} ס"מ לא הגיוני – חישבתי עם ${dF?dF[1]:10} ס"מ. תקן את השדה.`);fw=dF?dF[1]:10}
  if(bw>30){W0.push(`רוחב קורה ${bw} ס"מ לא הגיוני – חישבתי עם ${dB?dB[1]:10} ס"מ. תקן את השדה.`);bw=dB?dB[1]:10}
- if(sp0>=L){const g=sp0/10;W0.push(`מרחק בין קורות ${sp0} ס"מ גדול מהאורך (${L}) – אין קורות פנימיות` + (g<L?`. אולי התכוונת ל-${g}?`:'.'));}
- if(sp0<=0)sp0=L;const SL=$('#pSl').value,gap=num('pGap'),mode=seg('pMode');
+ if(sp0>40){W0.push(`${sp0} חלקים זה הרבה – כתוב כמה חלקים (למשל 4), לא מרחק.`)}
+const SL=$('#pSl').value,gap=num('pGap'),mode=seg('pMode');
  const dd=DIM[SL]||[4,2],t=seg('pOr')==='s'?dd[1]:dd[0];const W=W0;
- const bays=Math.max(1,Math.round(L/sp0)),sp=L/bays,inner=bays-1,Din=D-2*fw;
+ const bays=Math.max(1,Math.round(sp0)||1),sp=L/bays,inner=bays-1,Din=D-2*fw;
  const frame=[];[0,1].forEach(()=>frame.push(...split(L,barB,sp)));frame.push(Din,Din);
  const bA=[],bB=[];for(let i=1;i<=inner;i++){(B2&&i%2===1?bB:bA).push(Din)}
  const rows=Math.floor((Din+gap)/(t+gap)),slats=[];
  if(mode==='b'){const pc=sp-bw;for(let i=0;i<rows*bays;i++)slats.push(pc)}
  else{for(let r=0;r<rows;r++)slats.push(...split(L-2*fw,bar,sp))}
- $('#pSHint').textContent=`${inner} קורות פנימיות · ${bays} שדות × ${r1(sp)} ס"מ`+(B2&&inner?` (${bA.length} רגילות, ${bB.length} תאורה)`:'');
+ $('#pSHint').textContent=`${bays} חלקים × ${Math.round(sp*100)/100} ס"מ (מרכז קורה למרכז קורה) · ${inner} קורות פנימיות`+(B2&&inner?` (${bA.length} רגילות, ${bB.length} תאורה)`:'');
  const lines=[line(F,'מסגרת',frame,barB),line(B,'קורה'+(B2?' (רגילה)':''),bA,barB),line(B2,'קורה לסירוגין',bB,barB),line(SL,'שלבים',slats,bar)];
  let posts=0;if(mount!=='hang'){posts=num('pPn');lines.push(line($('#pP').value,'עמודים',Array(posts).fill(num('pPh')),bar))}
  if(Din<=0)W.push('המסגרת רחבה מהעומק – בדוק מידות.');
@@ -142,7 +142,7 @@ function calcP(){const L=num('pL'),D=num('pD'),mount=seg('mount'),bar=+$('#bar')
  const used=rows*t+(rows-1)*gap;
  let san=null;if(seg('pRoof')==='1'){const ov=num('pOv');const n=Math.ceil((L+2*ov)/104),len=D+2*ov;san={n,len,m2:n*1.04*len/100}}
  return {kind:'p',L,D,mount,bays,sp,inner,rows,t,gap,used,Din,fw,bw,B2,posts,lines:lines.filter(Boolean),W,san,area:L*D/1e4,
-  info:[['שדות',`${bays} × ${r1(sp)} ס"מ`],['קורות פנימיות',inner],['שורות שלב',`${rows} (${r1(used)} מתוך ${r1(Din)} ס"מ)`],['עמודים',posts||'—']]}}
+  info:[['חלקים',`${bays} × ${Math.round(sp*100)/100} ס"מ`],['קורות פנימיות',inner],['שורות שלב',`${rows} (${r1(used)} מתוך ${r1(Din)} ס"מ)`],['עמודים',posts||'—']]}}
 function calcF(){const L=num('fL'),H=num('fH'),bar=+$('#bar').value,PP=$('#fP').value,s0=num('fS'),pw=num('fPw'),px=num('fPx'),SL=$('#fSl').value,gap=num('fGap'),M=num('fM'),dir=seg('fDir');
  const dd=DIM[SL]||[4,2],t=seg('fOr')==='s'?dd[1]:dd[0];const W=[],lines=[];
  const bays=Math.max(1,Math.round(L/s0)),sp=L/bays,posts=bays+1;let rows,pcs=[],info;
@@ -163,7 +163,7 @@ function svgP(r){const S=Math.min(760/r.L,300/r.D),W=r.L*S,H=r.D*S,x0=40,y0=30,g
  if(r.mount==='wall')g.push(`<rect x="${x0-6}" y="${y0-12}" width="${W+12}" height="8" fill="url(#h)"/><text x="${x0+W/2}" y="${y0-16}" font-size="12" text-anchor="middle">קיר</text>`);
  if(r.posts){const front=r.mount==='wall'?[y0+H]:[y0,y0+H];const per=Math.max(2,Math.round(r.posts/front.length));front.forEach(y=>{for(let i=0;i<per;i++){const x=x0+(per===1?W/2:i*W/(per-1));g.push(`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#1f3a5f"/>`)}})}
  g.push(`<text x="${x0+W/2}" y="${y0+H+30}" font-size="14" text-anchor="middle" fill="#1565c0">${r.L} ס"מ</text><text x="${x0-8}" y="${y0+H/2}" font-size="14" text-anchor="end" fill="#1565c0">${r.D}</text>`);
- if(r.bays<=12)for(let i=0;i<r.bays;i++)g.push(`<text x="${x0+(i+.5)*r.sp*S}" y="${y0-4}" font-size="11" text-anchor="middle" fill="#1565c0">${r1(r.sp)}</text>`);
+ if(r.bays<=12)for(let i=0;i<r.bays;i++)g.push(`<text x="${x0+(i+.5)*r.sp*S}" y="${y0-4}" font-size="11" text-anchor="middle" fill="#1565c0">${Math.round(r.sp*100)/100}</text>`);
  return `<svg direction="ltr" viewBox="0 0 ${W+80} ${H+70}" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0,6 L6,0" stroke="#555"/></pattern></defs>${g.join('')}</svg>`}
 function svgF(r){const show=Math.min(r.L,Math.max(r.sp*3,300)),S=Math.min(760/show,260/r.H),W=show*S,H=r.H*S,x0=40,y0=20,g=[],pw=Math.max(r.pw,2)*S;
  if(r.dir==='h'){const step=1;let y=y0+H-(num('fM')/2)*S;for(let i=0;i<r.rows;i++){y-=r.t*S;g.push(`<rect x="${x0}" y="${y}" width="${W}" height="${r.t*S}" fill="#e8e2cf" stroke="#999"/>`);y-=r.gap*S}}
@@ -199,8 +199,8 @@ function defPosts(){const m=seg('mount'),L=num('pL');const n=Math.ceil(L/400)+1;
 function vis(){const k=seg('kind');document.querySelectorAll('.P').forEach(e=>e.classList.toggle('hide',k!=='p'));document.querySelectorAll('.F').forEach(e=>e.classList.toggle('hide',k!=='f'));
  $('#roofX').classList.toggle('hide',seg('pRoof')!=='1');$('#fRailsC').classList.toggle('hide',seg('fDir')!=='v');if(k==='p')defPosts()}
 const IDS=['cust','color','pL','pD','pF','pFw','pS','pB','pB2','pBw','pSl','pGap','pP','pPh','pPn','pOv','fL','fH','fP','fS','fPx','fPw','fSl','fGap','fM','fR','fRn','fRbar','cSale','cIns','cKg','cSan','bar','barB'],SEGS=['kind','mount','pOr','pMode','pRoof','fDir','fOr'];
-function save(){try{const o={v:{},s:{},m:{}};IDS.forEach(i=>{o.v[i]=$('#'+i).value;if($('#'+i).dataset.man)o.m[i]=1});SEGS.forEach(i=>o.s[i]=seg(i));localStorage.setItem('perg',JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem('perg'));if(!o)return false;IDS.forEach(i=>{if(o.v[i]!==undefined)$('#'+i).value=o.v[i];if(o.m&&o.m[i])$('#'+i).dataset.man=1});SEGS.forEach(i=>{const b=$(`#${i} [data-v="${o.s[i]}"]`);if(b){$('#'+i+' .on').classList.remove('on');b.classList.add('on')}});return true}catch(e){return false}}
+function save(){try{const o={v:{},s:{},m:{}};IDS.forEach(i=>{o.v[i]=$('#'+i).value;if($('#'+i).dataset.man)o.m[i]=1});SEGS.forEach(i=>o.s[i]=seg(i));localStorage.setItem('perg2',JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('perg2'));if(!o)return false;IDS.forEach(i=>{if(o.v[i]!==undefined)$('#'+i).value=o.v[i];if(o.m&&o.m[i])$('#'+i).dataset.man=1});SEGS.forEach(i=>{const b=$(`#${i} [data-v="${o.s[i]}"]`);if(b){$('#'+i+' .on').classList.remove('on');b.classList.add('on')}});return true}catch(e){return false}}
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){b.parentNode.querySelector('.on').classList.remove('on');b.classList.add('on');vis();render()}});
 document.addEventListener('input',e=>{if(['pFw','pBw','fPw','pPn'].includes(e.target.id))e.target.dataset.man=1;if(['pF','pB','fP'].includes(e.target.id)){const w={pF:'pFw',pB:'pBw',fP:'fPw'}[e.target.id];delete $('#'+w).dataset.man;syncW()}if(e.target.id==='pL')defPosts();render()});
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')render()});
